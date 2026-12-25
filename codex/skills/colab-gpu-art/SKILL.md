@@ -1,83 +1,78 @@
 ---
 name: colab-gpu-art
-description: Operate the owner's included Google AI Pro Colab A100 GPU compute units via `colab --no-public-api --gpu A100` for Blender 4.3.2 Cycles CUDA rendering, 3D modeling, animation, map lighting, VFX flipbook generation, and image-to-3D jobs. Use before ANY graphics, 3D, VFX, animation, or render task.
+description: Maximizes Colab A100 compute-unit ROI using the owner's included Google AI Pro balance via `colab --no-public-api --gpu A100` for Blender 4.3.2 Cycles renders, PBR bakes, VFX flipbooks, animation reels, and image-to-3D jobs. Use before ANY graphics, 3D, VFX, animation, or GPU render task.
 ---
 
-# Colab GPU Art Pipeline (Google AI Pro Included Units)
+# Colab A100 GPU Art Pipeline
+
+Operate the owner's included Google AI Pro Colab **A100** compute units with zero idle waste, batched warm sessions, single-archive transfers, and verified teardown.
+
+See [references/a100-optimization.md](references/a100-optimization.md) for copy-pasteable PyTorch Tensor Core, FlashAttention/nvdiffrast, Blender 4.3 OptiX/Cycles, and bash `trap` + `tar` + `sha256sum` recipes.
 
 ## Hard Rules (Non-Negotiable)
-1. **Always use included Google AI Pro Colab A100 units (`--gpu A100`)** for 3D modeling renders, Cycles baking/lighting, animation reels, VFX mask/flipbook generation, map lookdev, and GPU mesh/texture synthesis.
-2. **A100-Only GPU Policy:** NEVER select or fall back to T4, L4, V100, or any weaker GPU tier without explicit user approval. If A100 capacity is unavailable, stop and ask the owner before falling back or running local graphics. Keep Roblox Studio playtests, Rojo builds, and Luau integration local.
-3. **Never buy units, enable paid billing, or exceed the included balance.** Never expose credentials or commit auth/keyring files.
-4. **Always use `--no-public-api`** on this machine (proven working on CLI 0.8.1).
-5. **Always stop the exact named runtime you created**, even on error or timeout, and report exact before/after compute units.
 
-## Standard GPU Job Lifecycle
+1. **A100-Only GPU Policy:** Always pass `--gpu A100` (`colab --no-public-api ... --gpu A100`). Add `--high-mem` only when a job needs extra host RAM/80GB VRAM. Never select or fall back to T4, L4, V100, or weaker tiers without explicit user approval. Never silently fall back to local CPU/iGPU rendering—if A100 capacity is unavailable, stop and ask the owner.
+2. **Keep Local Work Local:** Run Roblox Studio playtests, Rojo builds, Luau checks, and file staging locally to avoid burning GPU units.
+3. **Budget & Security:** Never buy extra units, enable paid billing, or exceed included balance. Never upload, print, or commit `.env`, credentials, tokens, keyrings, or the full Git repository.
+4. **CLI Flag:** Always include `--no-public-api` (verified on CLI 0.8.1).
+5. **Guaranteed Teardown & Audit:** Always stop the exact named session you created—even on error, interrupt, or timeout—and report balance **before → after** plus **`0` active assignments** (never stop unrelated sessions you did not create).
 
-### 1. Preflight (Always First — 0 Units)
+## Max-ROI Lifecycle
+
+### 1. Preflight (0 Units)
 ```bash
 colab --no-public-api usage
 colab --no-public-api sessions
 ```
-Confirm sufficient included balance and check for any unrelated sessions (NEVER touch or stop sessions you did not create).
+Confirm sufficient included balance and record `BEFORE_BALANCE`. Note any unrelated active sessions and leave them untouched.
 
-### 2. GPU Selection (Strict A100 Policy)
-- **`A100` (Mandatory Default):** Use `--gpu A100` for ALL Colab GPU jobs—Blender 4.3.2 Cycles CUDA renders, animation reels, motion synthesis (`HY-Motion-1.0` / `GVHMR`), VFX flipbooks, texture/PBR generation (`FLUX` / `CHORD`), and 3D modeling (`TRELLIS.2` / `Hunyuan3D-2.1`).
-- **No silent downgrades:** Never pass `--gpu T4`, `--gpu L4`, or weaker tiers without explicit owner approval.
+### 2. Warm-Session Batching
+- Combine **all** pending renders, Cycles PBR bakes, texture/flipbook passes, and 3D generation jobs into **one** warm A100 session.
+- Drive stages from a single `job_manifest.json` + multi-stage `job.py` so VM boot, CUDA warmup, and dependency installs are amortized once.
+- Call `torch.cuda.empty_cache()` between stages and keep heavy models resident only while their stage runs.
+- Use `colab --no-public-api exec -s "$SESS" --timeout 0` for long silent installs or renders (default `--timeout` is `30s`).
 
-### 3. Prepare Minimal, Original Inputs Locally First
-- Stage only the exact Python job scripts, helper modules (`lpm.py`, `inspect_scene.py`, `gate_report.py`, `asset_card.py`), and Nano Banana concept PNGs needed for the run.
-- Never upload `.env`, credentials, auth files, or the entire Git repository.
-- Use a unique session name and remote scratch directory: `/content/mh12-<unique-suffix>`.
+### 3. Single-Archive Staging
+- Stage only exact scripts, helpers, `job_manifest.json`, and input concept assets into `./stage/`.
+- Pack inputs into **one** archive before upload (`tar --zstd -cf inputs.tar.zst -C ./stage .`, or `tar -czf inputs.tar.gz -C ./stage .`).
+- Upload once, unpack on `/content/$SESS/`, and verify A100 availability (`nvidia-smi --query-gpu=name,memory.total --format=csv,noheader`) before running heavy stages.
+- Pack all deliverables into **one** archive (`outputs.tar.zst`) with `sha256sum`, download it, and run `sha256sum -c` locally **BEFORE** tearing down the VM.
 
-### 4. Allocate, Verify CUDA, Execute, Retrieve, Checksum, Stop
+### 4. Guaranteed Zero-Idle Teardown
+Wrap every multi-step run in a bash `EXIT` trap so failures never leak compute units:
+
 ```bash
-SESS="mh-art-$(date -u +%H%M%S)"
+SESS="mh-art-$(date -u +%Y%m%d-%H%M%S)"
+cleanup() {
+  colab --no-public-api stop -s "$SESS" || true
+  colab --no-public-api sessions
+  colab --no-public-api usage
+}
+trap cleanup EXIT
+
 colab --no-public-api new -s "$SESS" --gpu A100
-
-# Upload only needed job files
-colab --no-public-api upload -s "$SESS" ./job_bundle/ /content/"$SESS"/
-
-# Verify GPU & run bounded job (must print Cycles CUDA device + SHA-256 of output archive)
-colab --no-public-api exec -s "$SESS" -- "nvidia-smi --query-gpu=name,memory.total --format=csv,noheader"
-colab --no-public-api exec -s "$SESS" -- "cd /content/$SESS && python3 -u job.py master"
-
-# Download deliverables and verify SHA-256 BEFORE stopping
-colab --no-public-api download -s "$SESS" /content/"$SESS"/result.zip ./result.zip
-sha256sum ./result.zip
+# ... single upload -> unpack -> verify A100 -> run manifest -> pack + sha256 -> download + verify ...
 ```
 
-### 5. Mandatory Teardown & Usage Report (ALWAYS Run — Even on Failure!)
-```bash
-colab --no-public-api stop -s "$SESS"
-colab --no-public-api sessions
-colab --no-public-api usage
-```
-Report to the owner:
-- Session name & GPU type
-- Remote CUDA confirmation & runtime duration
-- Output files + verified SHA-256
-- Balance before → after and exact units consumed (`0.00/hr`, `0` active assignments confirmed).
+Use the full production wrapper in [references/a100-optimization.md](references/a100-optimization.md#4-production-wrapper-template).
 
-## One-Shot Self-Cleaning Alternative
-For self-contained single-file jobs that don't need multi-step interactive debugging:
+For self-contained single-file jobs that need no interactive steps:
 ```bash
 colab --no-public-api run --gpu A100 script.py
 ```
-`colab run` (without `--keep`) automatically tears down the VM even if the script errors.
+`colab run` (without `--keep`) automatically releases the VM on exit or error.
 
-## Blender 4.3.2 CUDA Verification Snippet (Include in Every Remote Render Script)
-```python
-import bpy
-scene = bpy.context.scene
-scene.render.engine = "CYCLES"
-prefs = bpy.context.preferences.addons["cycles"].preferences
-prefs.compute_device_type = "CUDA"
-prefs.get_devices()
-cuda_devices = [d for d in prefs.devices if d.type == "CUDA"]
-assert cuda_devices, "No CUDA GPU found in Blender Cycles!"
-for d in prefs.devices:
-    d.use = (d.type == "CUDA")
-scene.cycles.device = "GPU"
-print("Cycles CUDA devices:", [d.name for d in cuda_devices])
-```
+## Execution Hygiene
+
+- **Never idle-poll interactively:** Prepare `job.py`, `job_manifest.json`, and all inputs completely locally before running `colab new`.
+- **Fail fast on missing GPU:** Assert `A100` in `nvidia-smi` and assert CUDA/OptiX devices in Blender before starting renders or downloads.
+- **Keep assets clean & compact:** Write deterministic output paths listed in `outputs.sha256`; avoid saving uncompressed intermediates inside the output archive.
+- **Respect VRAM tier (40GB vs 80GB):** Check `memory.total` at job start and tune batch size/tile budget accordingly (recipes in [references/a100-optimization.md](references/a100-optimization.md)).
+
+## Final Report Format
+
+Always report after teardown:
+- **Session & GPU:** `$SESS`, exact `nvidia-smi` name + VRAM (`A100-SXM4-40GB` / `80GB`)
+- **Runtime & Stages:** Total wall time and stages completed in the warm batch
+- **Deliverables:** Output archive/files + verified local `sha256sum`
+- **Units & Teardown:** Balance **before → after**, units consumed, and `0` active assignments confirmed (`0.00/hr`)

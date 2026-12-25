@@ -125,7 +125,7 @@ send("hit", 1, 25)
 
 For competitive games, Roblox's built-in **server authority** model (client prediction + rollback,
 `RunService:BindToSimulation`) handles movement/physics prediction for you — see `roblox-security`
-and `roblox-physics`.
+(with `Workspace.AuthorityMode = Server`).
 
 ## Unreliable events done right
 

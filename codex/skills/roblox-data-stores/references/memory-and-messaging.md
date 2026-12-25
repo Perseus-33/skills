@@ -26,7 +26,7 @@ local function matchmakeOnce()
 	if not ok or not items or #items < 2 then
 		return
 	end
-	-- Reserve a server and teleport both players (see roblox-teleport-matchmaking) ...
+	-- Reserve a server and teleport both players ...
 	-- Only after success, remove the items; otherwise they reappear after the invisibility timeout.
 	pcall(function()
 		queue:RemoveAsync(readId)
@@ -37,7 +37,7 @@ return { enqueue = enqueue, matchmakeOnce = matchmakeOnce }
 ```
 
 For many game modes and skill-based matching, prefer Roblox's built-in **matchmaking** (configurable
-scoring for which server a player joins) where it fits, and see `roblox-teleport-matchmaking`.
+scoring for which server a player joins) where it fits.
 
 ## Live leaderboard / server list (MemoryStoreSortedMap)
 
@@ -124,7 +124,7 @@ end)
 return publish
 ```
 
-- Any text shown to players that originated from a player must be filtered (`roblox-text-chat`).
+- Any text shown to players that originated from a player must be filtered via `TextService:FilterStringAsync`.
 - Messages can be missed (server starting, throttling). For state that must converge, store it in a
   DataStore/MemoryStore and use messages only as a "go re-read" hint.
 

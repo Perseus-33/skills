@@ -5,291 +5,108 @@ description: Modern, type-safe Luau for Roblox, covering --!strict and the new t
 
 # Modern Luau for Roblox
 
-Luau is Roblox's gradually-typed Lua 5.1 derivative. Engine and language move fast; many
-patterns from older tutorials (and older training data) are deprecated. Apply these defaults
-to **every** script you write unless the project clearly uses another convention.
+Luau is Roblox's gradually-typed Lua 5.1 derivative. Apply these defaults to **every** script unless the project clearly uses another convention.
 
 ## Defaults for all generated code
 
 1. `--!strict` at the top of new ModuleScripts (and Scripts when practical). Type public functions.
-2. Get services with `game:GetService("Name")` at the top of the file, never `game.Name`.
-3. Use the `task` library: `task.wait`, `task.spawn`, `task.defer`, `task.delay`, `task.cancel`.
-   Never `wait`, `spawn`, `delay` (deprecated, throttled, imprecise).
-4. Yielding engine calls that can fail (DataStore, HTTP, Marketplace, Teleport, `*Async`) go inside `pcall`.
-5. Prefer the `*Async` variants of APIs; Roblox renamed most yielding methods
-   (`LoadCharacterAsync`, `GetProductInfoAsync`, `UserHasBadgeAsync`, ...). See the table below.
-6. Disconnect connections / destroy instances you create (see "Cleanup" below).
-7. Naming: `PascalCase` for services, modules, classes, types, and instance names;
-   `camelCase` for locals and functions; `SCREAMING_SNAKE_CASE` for constants.
-8. Tabs for indentation (StyLua default in the Roblox ecosystem), double quotes.
+2. Fetch services with `game:GetService("Name")` at the top, never `game.Name`.
+3. Use `task.wait`, `task.spawn`, `task.defer`, `task.delay`, `task.cancel`. Never `wait`, `spawn`, `delay`.
+4. Wrap yielding engine calls that can fail (DataStore, HTTP, Marketplace, Teleport, `*Async`) in `pcall`.
+5. Prefer `*Async` APIs (`LoadCharacterAsync`, `GetProductInfoAsync`, `UserHasBadgeAsync`, etc.).
+6. Disconnect connections and destroy created instances (see "Cleanup" below).
+7. Naming: `PascalCase` for services, modules, classes, types, instances; `camelCase` for locals/functions; `SCREAMING_SNAKE_CASE` for constants.
+8. Tabs for indentation (StyLua default), double quotes.
 
-## Modern syntax cheat sheet
+## Modern syntax notes
 
-```luau
-local Players = game:GetService("Players")
-
-local count = 0
-count += 1 -- compound assignment: += -= *= /= //= %= ^= ..=
-
-local label = if count > 1 then "many" else "one" -- if-expression (no `and/or` pitfalls)
-print(`Player count: {#Players:GetPlayers()} ({label})`) -- string interpolation
-
-for index, player in Players:GetPlayers() do -- generalized iteration: no pairs/ipairs needed
-	if player.AccountAge < 1 then
-		continue -- continue is a keyword
-	end
-	print(index, player.Name)
-end
-
-local half = 7 // 2 -- floor division → 3
-local frozen = table.freeze({ Speed = 16 }) -- read-only table; writes throw
-local list = table.create(100, 0) -- preallocated array
-local copy = table.clone(frozen) -- shallow copy (unfrozen)
-local mid = math.lerp(0, 10, 0.5) -- also: math.map, math.clamp, math.round, math.sign
-print(half, list[1], copy.Speed, mid)
-```
+Snippets for compound assignment, if-expressions, string interpolation, generalized iteration, `table.freeze`/`create`/`clone`, and `math.lerp`: [references/patterns.md](references/patterns.md).
 
 - `pairs`/`ipairs` still work; generalized iteration is preferred and iterates arrays in order.
-- `#t` is only defined for arrays without holes. Setting `t[i] = nil` in the middle creates holes.
-- Numbers are doubles: integers are exact to 2^53. Use `math.floor`/`//` for integer math.
-- `tick()` is discouraged: use `os.clock()` for benchmarks, `workspace:GetServerTimeNow()` for
-  synced time across clients/server, `os.time()`/`DateTime.now()` for wall-clock UTC.
-- **Studio betas (not for published code yet):** `if local`/`if const` bindings, now also `while local`/
-  `while const` (fresh narrowed binding per iteration, loop exits on `nil`/`false`); **Luau Modularity**:
-  `export` values/functions/types from a module (exported module tables are frozen) and cyclic requires
-  when every module in the cycle uses `export`. Enable under File → Beta Features before using them.
+- `#t` is only defined for arrays without holes; setting `t[i] = nil` in the middle creates holes.
+- Numbers are doubles (exact integers to 2^53); use `math.floor`/`//` for integer math.
+- Avoid `tick()`: use `os.clock()` for benchmarks, `workspace:GetServerTimeNow()` for synced time, `os.time()`/`DateTime.now()` for wall-clock UTC.
+- **Studio betas (not for published code yet):** `if local`/`if const` and `while local`/`while const` bindings; **Luau Modularity** (`export` values/functions/types with frozen module tables and cyclic requires when every module uses `export`). Enable under File -> Beta Features before using them.
 
 ## Types (new type solver)
 
-Roblox's **new type solver** is generally available (Nov 2025) and `Workspace.UseNewLuauTypeSolver`
-controls it; `Workspace.LuauTypeCheckMode` sets the default mode. Write code that checks cleanly
-under `--!strict`.
+Roblox's **new type solver** is generally available (`Workspace.UseNewLuauTypeSolver`, `Workspace.LuauTypeCheckMode`). Write code that checks cleanly under `--!strict`.
 
 ```luau
 --!strict
-export type Item = {
-	id: string,
-	name: string,
-	stack: number,
-	tags: { string }?, -- optional field
-}
+export type Item = { id: string, name: string, stack: number, tags: { string }? }
+type Rarity = "Common" | "Rare" | "Legendary"
 
-type Rarity = "Common" | "Rare" | "Legendary" -- singleton (literal) union
-
-local function totalStack(items: { Item }, filter: ((Item) -> boolean)?): number
-	local total = 0
-	for _, item in items do
-		if filter == nil or filter(item) then
-			total += item.stack
-		end
-	end
-	return total
-end
-
-local function first<T>(list: { T }): T? -- generics
+local function first<T>(list: { T }): T?
 	return list[1]
 end
 
-local rarity: Rarity = "Rare"
-local part = workspace:FindFirstChild("Door") :: BasePart? -- cast with ::
-print(totalStack({}, nil), first({ 1, 2 }), rarity, part)
+local part = workspace:FindFirstChild("Door") :: BasePart?
 ```
 
 - Refine before use: `if part then ... end`, `if typeof(x) == "Instance" and x:IsA("BasePart") then`.
-- `typeof(v)` knows Roblox types (`"Vector3"`, `"Instance"`, ...); `type(v)` only knows Lua types.
-- Instance types come from `IsA` refinement or `FindFirstChildOfClass`/`FindFirstChildWhichIsA`.
-- Avoid `any` except at trust boundaries (remote payloads, decoded JSON) — validate there, then narrow.
+- `typeof(v)` knows Roblox types (`"Vector3"`, `"Instance"`); `type(v)` only knows Lua types.
+- Avoid `any` except at trust boundaries (remote payloads, decoded JSON) -- validate, then narrow.
 
-Details: generics, type packs, `read`/`write` properties, user-defined type functions, typing
-OOP classes, and migrating legacy code to strict: [references/type-system.md](references/type-system.md).
+Generics, type packs, `read`/`write`, type functions, OOP typing, strict migration: [references/type-system.md](references/type-system.md).
 
 ## Modules and require
 
-ModuleScripts run once per environment (server or each client) and return one value, cached for every
-later `require`. A module in `ReplicatedStorage` required by both sides runs twice, once per side, with
-separate state.
+ModuleScripts run once per environment (server or each client) and cache one return value. A module in `ReplicatedStorage` required by both sides runs twice with separate state.
 
 ```luau
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-
-local Signal = require(ReplicatedStorage.Packages.Signal) -- instance path (always works)
-local Config = require("./Config") -- require-by-string: sibling of this script (script.Parent)
-local Utils = require("@self/Utils") -- child of this script
+local Config = require("./Config") -- sibling (script.Parent)
+local Utils = require("@self/Utils") -- child of script
 local Shared = require("@game/ReplicatedStorage/Shared") -- absolute from game
-print(Signal, Config, Utils, Shared)
 ```
 
-- String paths: `./` = `script.Parent`, `../` = `script.Parent.Parent`, `@self/` = `script`,
-  `@game/` = `game`. They **do not wait** for instances to exist. Use instance paths with
-  `WaitForChild` when the module may not have replicated yet.
-- **Aliases** (opt-in): a ModuleScript named `.config` that returns
-  `{ luau = { aliases = { Shared = "./Shared", Packages = "./Packages" } } }` lets every script beneath its
-  parent write `require("@Packages/Signal")`. Paths resolve relative to the `.config`; the closest one up
-  the tree wins. `.luaurc` is not read inside the DataModel. Autocomplete and type checking follow aliases.
-- Never create circular requires; they deadlock/error. Break cycles with dependency injection or events.
-- Don't yield at module top level (no `WaitForChild` chains on things that may never exist, no
-  DataStore calls): every requirer blocks until the module returns.
+- String paths (`./`, `../`, `@self/`, `@game/`) **do not wait** for replication; use instance paths with `WaitForChild` when replication is not guaranteed.
+- **Aliases** (opt-in): a `.config` ModuleScript returning `{ luau = { aliases = { Shared = "./Shared" } } }` enables `require("@Shared/...")` beneath its parent. `.luaurc` is not read inside the DataModel.
+- Never create circular requires; break cycles with dependency injection or events.
+- Never yield at module top level (blocks every requirer).
 
-### Module / class pattern
-
-```luau
---!strict
-local Counter = {}
-Counter.__index = Counter
-
-export type Counter = typeof(setmetatable({} :: { value: number, step: number }, Counter))
-
-function Counter.new(step: number?): Counter
-	return setmetatable({ value = 0, step = step or 1 }, Counter)
-end
-
-function Counter.increment(self: Counter): number
-	self.value += self.step
-	return self.value
-end
-
-return Counter
-```
-
-Prefer plain modules of functions + data tables over deep inheritance. Use composition.
-
-## Errors and retries
-
-```luau
-local DataStoreService = game:GetService("DataStoreService")
-local store = DataStoreService:GetDataStore("PlayerData")
-
-local function retry<T...>(attempts: number, fn: () -> T...): (boolean, T...)
-	local delaySeconds = 1
-	for attempt = 1, attempts do
-		local result = table.pack(pcall(fn))
-		if result[1] then
-			return table.unpack(result, 1, result.n)
-		end
-		if attempt < attempts then
-			warn(`attempt {attempt} failed: {result[2]}`)
-			task.wait(delaySeconds)
-			delaySeconds *= 2 -- exponential backoff
-		end
-	end
-	return false
-end
-
-local ok, data = retry(3, function()
-	return store:GetAsync("Player_1")
-end)
-print(ok, data)
-```
-
-- `error("message", 2)` blames the caller; `error({ code = "X" })` throws a table for structured errors.
-- `xpcall(fn, debug.traceback)` keeps the stack trace.
-- Don't wrap everything in `pcall` — only calls that can fail for reasons outside your code.
+OOP class pattern, exponential-backoff `retry`, and cleanup code: [references/patterns.md](references/patterns.md).
 
 ## Concurrency: the task library
 
 | Call | Behavior |
 | --- | --- |
 | `task.spawn(fn, ...)` | Run now (until first yield) on a new thread. |
-| `task.defer(fn, ...)` | Run at the end of the current resumption cycle. Good for "after this finishes". |
+| `task.defer(fn, ...)` | Run at the end of the current resumption cycle. |
 | `task.delay(t, fn, ...)` | Run after `t` seconds. Returns a thread you can `task.cancel`. |
-| `task.wait(t?)` | Yield ≥ `t` seconds (one frame if omitted); returns elapsed time. |
+| `task.wait(t?)` | Yield >= `t` seconds (one frame if omitted); returns elapsed time. |
 | `task.cancel(thread)` | Stop a spawned/delayed thread. |
-| `task.desynchronize()` / `task.synchronize()` | Parallel Luau (inside Actors) — see `roblox-performance`. |
+| `task.desynchronize()` / `task.synchronize()` | Parallel Luau (inside Actors) -- see `roblox-performance`. |
 
-- Per-frame work: `RunService.Heartbeat` (after physics), `RunService.PreSimulation`/`PostSimulation`,
-  `RunService:BindToRenderStep` (client, before render, ordered). Don't `while true do task.wait() end` for
-  per-frame logic; connect to an event and use its `deltaTime`.
-- Write handlers that work under **deferred** signal behavior (`Workspace.SignalBehavior`): handlers run
-  later in the frame, not inline. New template places use `Deferred`, `Default` will switch to it, and
-  server authority requires it. Don't rely on handler side effects being visible right after `:Fire()`.
-- Never yield inside metamethods or `Changed`-style callbacks that must be synchronous.
+- Per-frame work: `RunService.Heartbeat`, `PreSimulation`/`PostSimulation`, or `BindToRenderStep` (client). Use `deltaTime`, not `while true do task.wait() end`.
+- Write handlers for **deferred** signal behavior (`Workspace.SignalBehavior = Deferred`): do not assume handler side effects are visible right after `:Fire()`.
+- Never yield inside metamethods or synchronous `Changed` callbacks.
 
 ## Cleanup (memory leaks are the #1 Roblox bug)
 
-```luau
-local Players = game:GetService("Players")
+- `Instance:Destroy()` disconnects that instance's connections and locks `Parent`; it does **not** clear Lua table references -- nil out entries on `PlayerRemoving`/`Destroyed`.
+- Use `:Once()` for one-shot connections and a Trove/Janitor/Maid helper for grouped cleanup.
+- Keys that are `Player`/`Instance` objects in long-lived tables leak unless explicitly removed.
 
-local connections: { RBXScriptConnection } = {}
+## Buffers and vectors
 
-table.insert(
-	connections,
-	Players.PlayerRemoving:Connect(function(player)
-		print(`{player.Name} left`)
-	end)
-)
+- `buffer` suits compact network payloads, large grids, and binary serialization.
+- `buffer.readvectorf32x3(b, offset)` / `buffer.writevectorf32x3(b, offset, v)` (and `x2`, Z = 0) move a whole `vector` in one instruction (2-3x faster than three `f32` calls).
+- `SerializationService:SerializeValue(value)` / `:DeserializeValue(b)` converts booleans, numbers, strings, buffers, Roblox datatypes, and nested arrays/string-keyed dictionaries to/from `buffer` (no Instances, functions, cyclic tables, or boolean keys; limits: 100 levels, 250,000 entries, 4 MiB; wrap in `pcall`).
 
-local function cleanup()
-	for _, connection in connections do
-		connection:Disconnect()
-	end
-	table.clear(connections)
-end
+Snippets: [references/patterns.md](references/patterns.md). Stdlib quick reference: [references/stdlib-cheatsheet.md](references/stdlib-cheatsheet.md).
 
-cleanup()
-```
+## Legacy APIs
 
-- `Instance:Destroy()` disconnects that instance's connections and locks `Parent`; it does **not**
-  clear your Lua references — nil out tables that hold players/instances on `PlayerRemoving`.
-- Use `:Once()` for one-shot connections. Use a Trove/Janitor/Maid-style helper for groups.
-- Keys that are Player/Instance objects in long-lived tables leak unless removed on leave/destroy.
-
-## Buffers and vectors (performance-sensitive data)
-
-```luau
-local packet = buffer.create(10)
-buffer.writeu16(packet, 0, 513) -- item id
-buffer.writef32(packet, 2, 12.5) -- amount
-buffer.writei32(packet, 6, -4)
-print(buffer.readu16(packet, 0), buffer.readf32(packet, 2), buffer.len(packet))
-
-local v = vector.create(1, 2, 3) -- native 3-float vector (same type as Vector3 at runtime)
-print(vector.magnitude(v), vector.normalize(v), vector.dot(v, vector.one))
-```
-
-`buffer` is the right tool for compact network payloads, large grids, and binary serialization.
-`buffer.readvectorf32x3(b, offset)` / `buffer.writevectorf32x3(b, offset, v)` (and the `x2` variants, Z = 0)
-move a whole `vector` in one instruction, 2-3× faster than three `readf32`/`writef32` calls.
-`SerializationService:SerializeValue(value)` / `:DeserializeValue(b)` turn a Luau value into a `buffer` and back
-(synchronous; server, client, and plugins). They handle booleans, numbers, strings, buffers, Roblox datatypes
-(`CFrame`, `Color3`, `EnumItem`, `UDim2`...), and nested arrays or string-keyed dictionaries, so there is no
-need for hand-written encoders before a DataStore save. Not supported: Instances, functions, cyclic tables,
-boolean keys. Mixed tables keep only the array part, dictionary keys come back as strings, metatables are
-dropped. Limits per call: 100 levels deep, 250,000 entries, 4 MiB. Both error on bad input, so `pcall` them.
-Standard-library quick reference: [references/stdlib-cheatsheet.md](references/stdlib-cheatsheet.md).
-
-## Legacy → current (most common mistakes)
-
-| Don't write | Write instead |
-| --- | --- |
-| `wait()`, `spawn()`, `delay()` | `task.wait()`, `task.spawn()`, `task.delay()` |
-| `game.Workspace`, `game.Players` | `workspace`, `game:GetService("Players")` |
-| `Instance.new("Part", parent)` | create, set properties, **then** set `.Parent` last |
-| `Humanoid:LoadAnimation()` | `Animator:LoadAnimation()` |
-| `Model:SetPrimaryPartCFrame()` | `Model:PivotTo()` / `Model:GetPivot()` |
-| `workspace:FindPartOnRay(Ray.new(...))` | `workspace:Raycast(origin, direction, params)` |
-| `BodyVelocity`, `BodyPosition`, `BodyGyro` | `LinearVelocity`, `AlignPosition`, `AlignOrientation` |
-| `player:LoadCharacter()` | `player:LoadCharacterAsync()` |
-| `MarketplaceService:GetProductInfo()` | `:GetProductInfoAsync()` |
-| `BadgeService:AwardBadge()` | `:AwardBadgeAsync()` |
-| `player:GetRankInGroup()` | `GroupService:GetRolesInGroupAsync()` / `player:IsInGroupAsync()` |
-| `TeleportService:Teleport*()` variants | `TeleportService:TeleportAsync()` |
-| `Chat` service / `ChatService` modules | `TextChatService` |
-| `GuiObject.Draggable` | `UIDragDetector` |
-| `table.getn`, `table.foreach`, `getfenv` | `#t`, `for ... in`, nothing |
-
-The full deprecation map lives in the `roblox-code-review` skill.
+Do not write `wait`/`spawn`/`delay`, `game.Workspace`, `Instance.new(class, parent)`, `Humanoid:LoadAnimation`, `Model:SetPrimaryPartCFrame`, `FindPartOnRay`, `Body*` movers, or non-`Async` yielding methods. Full legacy -> current deprecation map: [../roblox-code-review/references/deprecated-apis.md](../roblox-code-review/references/deprecated-apis.md) (via `roblox-code-review`).
 
 ## Performance idioms (only where it matters)
 
-- Measure first (`debug.profilebegin/profileend`, MicroProfiler, Script Profiler).
-- `--!native` at the top of a script, or `@native` on a function, compiles hot numeric code natively.
-  Use it on math-heavy modules, not everywhere (compile time + memory limits). Type annotations help it,
-  and since Studio 747 native code also re-specializes hot paths for the types it actually sees.
-- Cache `Instance` lookups and service references outside loops; avoid `FindFirstChild` chains per frame.
+- Measure first (`debug.profilebegin`/`profileend`, MicroProfiler, Script Profiler).
+- `--!native` / `@native` for math-heavy code with typed parameters (mind compile time + memory limits).
+- Cache `Instance` lookups and services outside loops; reuse `RaycastParams`/`OverlapParams`.
 - Build large strings with `table.concat` or `buffer`, not repeated `..` in loops.
-- Reuse `RaycastParams`/`OverlapParams` objects instead of creating them per call.
 
 ## Related skills
 
-`roblox-architecture` (project structure, client/server), `roblox-networking` (remotes),
-`roblox-performance` (profiling, Parallel Luau), `roblox-code-review` (review checklist, full deprecation map).
+`roblox-architecture`, `roblox-networking`, `roblox-performance`, `roblox-code-review` (review checklist & full deprecation map).

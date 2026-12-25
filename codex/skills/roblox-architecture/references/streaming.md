@@ -114,4 +114,4 @@ return setScoped
 - Traverse the whole map, teleport between distant areas, revisit areas.
 - Watch Output/Developer Console for `attempt to index nil with ...`.
 - Roblox publishes an official AI **streaming conversion skill** (`/rbx-convert-to-streaming`) that runs
-  through the Studio MCP server; see the `roblox-studio-mcp` skill.
+  through the Studio MCP server.

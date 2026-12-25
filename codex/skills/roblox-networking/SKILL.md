@@ -13,7 +13,7 @@ description: Client-server communication - RemoteEvent, UnreliableRemoteEvent, R
 | `UnreliableRemoteEvent` | May drop or reorder; payload ≤ **1000 bytes** (larger payloads are dropped) | Continuous, superseded-by-next data: aim direction, cosmetic VFX, positions of non-physics objects. |
 | `RemoteFunction` | Request/response, yields caller | Client→server queries that need an answer (e.g. "can I buy X?"). |
 | Attributes / properties | Automatic replication server→client | Persistent state clients read (health, team, round state). |
-| Physics replication | Automatic for owned assemblies | Moving parts; see `roblox-physics`. |
+| Physics replication | Automatic for owned assemblies | Moving parts (network-owned). |
 
 Never use `RemoteFunction:InvokeClient`: if the client errors, disconnects, or never returns, the server
 throws or **yields forever**. Use a `RemoteEvent` to the client and another back if you need a reply.
@@ -164,4 +164,4 @@ prediction): [references/patterns.md](references/patterns.md).
 ## Related skills
 
 `roblox-security` (validation, anti-exploit), `roblox-architecture` (where remotes live),
-`roblox-physics` (network ownership, server authority), `roblox-performance`.
+`roblox-performance`.

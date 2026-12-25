@@ -118,10 +118,10 @@ end)
 | Runner | Use |
 | --- | --- |
 | Studio (command bar / test Script) | Local development. |
-| Studio MCP (`execute_luau`, `start_stop_play`, `get_console_output`) | Agents running tests and playtests against the open place — see `roblox-studio-mcp`. |
+| Studio MCP (`execute_luau`, `start_stop_play`, `get_console_output`) | Agents running tests and playtests against the open place. |
 | `run-in-roblox` | CLI that opens Studio, runs a script, pipes output (needs Studio installed; local/Windows/mac CI runners). |
 | **Open Cloud Luau Execution** | Headless CI: runs a script in a real Roblox server for a published place version. |
-| **Open Cloud Game Server API** (beta) | A Team Test server that stays up between scripts: set up, act, then assert against the same game state, from CI or an agent (`roblox-open-cloud`). |
+| **Open Cloud Game Server API** (beta) | A Team Test server that stays up between scripts: set up, act, then assert against the same game state, from CI or an agent. |
 | Lune | Pure-Luau modules with no Roblox API dependencies (fast, runs anywhere). |
 
 Open Cloud Luau Execution flow (details and a script: [references/cloud-test-runner.md](references/cloud-test-runner.md)):
@@ -140,7 +140,7 @@ Open Cloud Luau Execution flow (details and a script: [references/cloud-test-run
   inbound/outbound latency, jitter, and packet loss to test lag compensation and loading/retry UX.
   Controller Emulator for gamepad input.
 - Streaming: test with `StreamingTargetRadius = 64`.
-- Teleports work in Test/Team Test without publishing (`roblox-teleport-matchmaking`).
+- Teleports work in Test/Team Test without publishing.
 - Team Test shows collaborators' client output in the Output window; read it with `LogService:GetLogHistoryAsync`.
 - A place can run several Team Tests at once: pick **New Team Test** or join a running one from the testing
   modes dropdown next to Play. Each runs the version saved when it started, so start a new one to test newer
@@ -159,5 +159,4 @@ Open Cloud Luau Execution flow (details and a script: [references/cloud-test-run
 
 ## Related skills
 
-`roblox-tooling` (CI, Rojo), `roblox-studio-mcp` (agent-driven playtests), `roblox-open-cloud`,
-`roblox-code-review`.
+`roblox-tooling` (CI, Rojo), `roblox-code-review`, `roblox-performance`.

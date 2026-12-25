@@ -130,5 +130,4 @@ Profiling walkthrough and memory-leak hunting: [references/profiling.md](referen
 
 ## Related skills
 
-`roblox-architecture` (streaming), `roblox-networking` (bandwidth), `roblox-physics`, `roblox-npc-ai`,
-`roblox-studio-mcp` (Roblox's `rbx-perf-profiling`/scene analysis via MCP).
+`roblox-architecture` (streaming), `roblox-networking` (bandwidth), `roblox-testing`.
