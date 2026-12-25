@@ -1,21 +1,29 @@
 ---
 name: colab-gpu-art
-description: Maximizes Colab A100 compute-unit ROI using the owner's included Google AI Pro balance via `colab --no-public-api --gpu A100` for Blender 4.3.2 Cycles renders, PBR bakes, VFX flipbooks, animation reels, and image-to-3D jobs. Use before ANY graphics, 3D, VFX, animation, or GPU render task.
+description: Unleashes the owner's 200 included Google AI Pro Colab A100 compute units via `colab --no-public-api --gpu A100` in Full-Power mode (multi-variant 3D/texture/motion generation, 2K supersampled PBR bakes, high-sample Blender 4.3 Cycles renders, volumetric VFX flipbooks, and QA reels) with zero idle waste. Use for ANY visual, 3D, VFX, texture, animation, lookdev, or heavy GPU compute task.
 ---
 
-# Colab A100 GPU Art Pipeline
+# Colab A100 GPU Art Pipeline (Full-Power Mode)
 
-Operate the owner's included Google AI Pro Colab **A100** compute units with zero idle waste, batched warm sessions, single-archive transfers, and verified teardown.
+Actively **use** the owner's included Google AI Pro **200 Colab A100 compute units/month** to produce studio-grade game art—spend units generously on **visual quality and multi-variant exploration**, and spend **zero** units on idle VMs.
 
-See [references/a100-optimization.md](references/a100-optimization.md) for copy-pasteable PyTorch Tensor Core, FlashAttention/nvdiffrast, Blender 4.3 OptiX/Cycles, and bash `trap` + `tar` + `sha256sum` recipes.
+See [references/a100-optimization.md](references/a100-optimization.md) for copy-pasteable PyTorch Tensor Core, FlashAttention/nvdiffrast, Blender 4.3 OptiX/Cycles Full-Power presets, and bash `trap` + `tar` + `sha256sum` recipes.
 
 ## Hard Rules (Non-Negotiable)
 
-1. **A100-Only GPU Policy:** Always pass `--gpu A100` (`colab --no-public-api ... --gpu A100`). Add `--high-mem` only when a job needs extra host RAM/80GB VRAM. Never select or fall back to T4, L4, V100, or weaker tiers without explicit user approval. Never silently fall back to local CPU/iGPU rendering—if A100 capacity is unavailable, stop and ask the owner.
-2. **Keep Local Work Local:** Run Roblox Studio playtests, Rojo builds, Luau checks, and file staging locally to avoid burning GPU units.
-3. **Budget & Security:** Never buy extra units, enable paid billing, or exceed included balance. Never upload, print, or commit `.env`, credentials, tokens, keyrings, or the full Git repository.
+1. **A100-Only GPU Policy:** Always pass `--gpu A100` (`colab --no-public-api ... --gpu A100`). Proactively add `--high-mem` (A100 80GB VRAM / extra RAM) for heavy diffusion, 3D, or video models (`TRELLIS.2-4B`, `Hunyuan3D-2.1`, `FLUX.1-dev`, `Wan 2.1`) and large multi-variant batches. Never select or fall back to T4, L4, V100, or weaker tiers without explicit user approval. Never silently fall back to local CPU/iGPU rendering—if A100 capacity is unavailable, stop and ask the owner.
+2. **Default to A100 for All Visual & Compute Work:** Push 3D generation, high-to-low PBR baking, volumetric VFX sims, flipbook rendering, motion synthesis (`HY-Motion-1.0`/`GVHMR`), texture synthesis/delighting/upscaling, lookdev, and QA contact sheets to A100 by default. Only keep strictly Studio-bound work local (Roblox Studio playtests, Rojo live sync, quick Luau edits).
+3. **Spend on Quality, Never on Idle or Overages:** Never buy extra units or enable paid billing beyond the included balance. Never upload, print, or commit `.env`, credentials, tokens, keyrings, or the full Git repository.
 4. **CLI Flag:** Always include `--no-public-api` (verified on CLI 0.8.1).
 5. **Guaranteed Teardown & Audit:** Always stop the exact named session you created—even on error, interrupt, or timeout—and report balance **before → after** plus **`0` active assignments** (never stop unrelated sessions you did not create).
+
+## Full-Power A100 Pacing (Use Your 200 Units Well)
+
+- **Healthy included balance (>30–50 units remaining):** Run **Full-Power Mode** by default:
+  - **Multi-variant exploration:** Generate **4–8 seeds/variants** per hero prop, texture, VFX burst, or motion clip in one warm batch and render an A100 comparison contact sheet so the owner picks the best result instead of settling for attempt #1.
+  - **Production render quality:** Use **256–512 Cycles samples** (with OIDN + adaptive sampling), **2K→1K supersampled PBR cage bakes**, full **6-view + wireframe turntables**, and smooth **30–60 FPS** animation/VFX QA reels.
+  - **Real sims & AI pipelines:** Prefer real Blender volumetric fire/smoke/energy, `Wan 2.1` temporal flipbooks, `CHORD` delighting + AI upscaling, and `TRELLIS.2` / `Hunyuan3D-2.1` + headless retopo over cheap local approximations.
+- **Low balance (<30 units remaining):** Switch to tighter sample counts (128 samples, 2 variants) and mention remaining balance in the report.
 
 ## Max-ROI Lifecycle
 

@@ -39,7 +39,7 @@ def clear_vram(label: str = "") -> None:
     print(f"[VRAM after {label or 'clear'}] {free_gb:.1f}/{total_gb:.1f} GB free")
 ```
 
-**40GB vs 80GB:** Scale batch/`chunk_size` from `vram_gb` (e.g., `batch=8` on 80GB, `4` on 40GB). Run all prompts/views per loaded model before `del model; clear_vram("stage")`.
+**Full-Power 40GB vs 80GB (`--high-mem`):** Scale batch/`chunk_size` from `vram_gb` (e.g., `batch=8` on 80GB, `4` on 40GB). Generate **4–8 seeds/variants** per loaded model in one pass + render a comparison contact sheet before `del model; clear_vram("stage")`. Proactively pass `--high-mem` for `TRELLIS.2-4B`, `Hunyuan3D-2.1`, `FLUX.1-dev`, and `Wan 2.1`.
 
 ## 2. Zero-Wait Dependency Setup
 
@@ -73,8 +73,8 @@ Prefer `OPTIX` (RT/Tensor acceleration) with automatic fallback to `CUDA`. Keep 
 import bpy
 
 def configure_cycles_a100(
-    samples: int = 128,
-    adaptive_threshold: float = 0.02,
+    samples: int = 256,
+    adaptive_threshold: float = 0.015,
     tile_size: int = 2048,
     use_persistent_data: bool = True,
 ) -> str:
@@ -124,7 +124,7 @@ def configure_cycles_a100(
     return backend
 ```
 
-Use `tile_size = 1024` only for `>= 4K` frames with heavy multi-pass AOVs on 40GB. Disable `use_persistent_data` (and call `read_factory_settings(use_empty=True)`) only when swapping unrelated `.blend` scenes hits VRAM limits.
+**Full-Power Presets:** Use `samples=256–512`, `adaptive_threshold=0.015`, and **2048×2048** cage bakes (downsampled to 1024×1024 for Roblox `SurfaceAppearance`) whenever included balance >30 units. Use `tile_size = 1024` only for `>= 4K` frames with heavy multi-pass AOVs on 40GB. Disable `use_persistent_data` (and call `read_factory_settings(use_empty=True)`) only when swapping unrelated `.blend` scenes hits VRAM limits.
 
 ## 4. Production Wrapper Template
 
@@ -136,7 +136,7 @@ STAGE_DIR="${1:-./stage}"          # scripts + job_manifest.json + minimal input
 OUT_DIR="${2:-./colab_out}"
 SESS="mh-art-$(date -u +%Y%m%d-%H%M%S)"
 REMOTE_DIR="/content/${SESS}"
-HIGH_MEM_FLAG=""                   # set "--high-mem" if 80GB VRAM / high-RAM needed
+HIGH_MEM_FLAG="--high-mem"         # default 80GB A100 for heavy 3D/diffusion/video; set "" for lighter Blender jobs
 
 # Archive format: prefer zstd (fast), fall back to gzip
 if command -v zstd >/dev/null 2>&1; then
