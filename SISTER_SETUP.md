@@ -19,7 +19,7 @@ Identify the host OS and shell, then resolve the target config directories:
 | **macOS / Linux / Git Bash** | `$HOME/.gemini/config/skills/` | `$HOME/.gemini/config/GEMINI.md` | `$HOME/.codex/skills/` | `$HOME/.codex/AGENTS.md` |
 | **Windows (PowerShell)** | `$HOME\.gemini\config\skills\` | `$HOME\.gemini\config\GEMINI.md` | `$HOME\.codex\skills\` | `$HOME\.codex\AGENTS.md` |
 
-- Note: `prompt-enhancer` is **Antigravity-only**. Never copy `prompt-enhancer` into Codex (`codex/skills/` already excludes it, leaving 25 skills).
+- Note: `prompt-enhancer` is **Antigravity-only**. Never copy `prompt-enhancer` into Codex (`codex/skills/` already excludes it, leaving 26 skills).
 - Preserve any existing `$HOME/.codex/skills/.system` directory if Codex is installed.
 
 ---
@@ -59,7 +59,7 @@ if (Test-Path (Join-Path $RepoDir ".git")) {
     git clone --depth 1 https://github.com/Perseus-33/skills.git $RepoDir
 }
 
-# 1. Install all 26 Antigravity skills
+# 1. Install all 27 Antigravity skills
 $GeminiSkills = Join-Path $HOME ".gemini\config\skills"
 New-Item -ItemType Directory -Force -Path $GeminiSkills | Out-Null
 Get-ChildItem (Join-Path $RepoDir "antigravity\skills") -Directory | ForEach-Object {
@@ -68,7 +68,7 @@ Get-ChildItem (Join-Path $RepoDir "antigravity\skills") -Directory | ForEach-Obj
     Copy-Item -Recurse -Force $_.FullName $Dest
 }
 
-# 2. Optional: Install all 25 Codex skills (excludes prompt-enhancer; preserves .system)
+# 2. Optional: Install all 26 Codex skills (excludes prompt-enhancer; preserves .system)
 $CodexSkills = Join-Path $HOME ".codex\skills"
 New-Item -ItemType Directory -Force -Path $CodexSkills | Out-Null
 Get-ChildItem (Join-Path $RepoDir "codex\skills") -Directory | Where-Object { $_.Name -ne "prompt-enhancer" } | ForEach-Object {

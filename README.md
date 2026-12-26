@@ -7,7 +7,7 @@ All **26 Antigravity skills** + `GEMINI.md` and **25 Codex skills** + `AGENTS.md
 
 ## Highlights (Latest Suite Cleanup & Upgrade)
 
-- **Consolidated & Audited Skill Suite (26 Antigravity / 25 Codex):**
+- **Consolidated & Audited Skill Suite (27 Antigravity / 26 Codex):**
   - Removed 7 redundant or out-of-scope skills (`animate-roblox-characters`, `blender-character-workflow`, `game-feel`, `game-visuals`, `roblox-vfx-animation`, `stylized-niagara-vfx`, `vfx-fx`).
   - Merged `roblox-vfx-animation` into [`roblox-vfx`](./antigravity/skills/roblox-vfx/SKILL.md) (adding R6/R15 `Animator` marker-to-VFX sync in `references/anim-vfx-sync.md`).
   - Merged `game-feel` into [`roblox-animation-audio-feedback`](./antigravity/skills/roblox-animation-audio-feedback/SKILL.md).
@@ -44,3 +44,5 @@ To update later:
 ```bash
 cd skills && git pull && bash install.sh
 ```
+
+- **`roblox-sharp-vfx`** (Antigravity + Codex): Slick & razor-sharp Battlegrounds/anime VFX craft.
