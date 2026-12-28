@@ -3,7 +3,7 @@
 > **Setting up a second laptop with Gemini / Antigravity?**
 > Follow **[SISTER_SETUP.md](./SISTER_SETUP.md)** — an agent-executable onboarding runbook covering Windows (PowerShell / Git Bash), macOS, and Linux, idempotent `GEMINI.md` / `AGENTS.md` rules, safe per-machine auth, and automated PASS/FAIL self-checks.
 
-All **26 Antigravity skills** + `GEMINI.md` and **25 Codex skills** + `AGENTS.md` (strict 1:1 parity across both platforms, with `prompt-enhancer` kept Antigravity-only).
+All **33 Antigravity skills** + `GEMINI.md` and **32 Codex skills** + `AGENTS.md` (strict 1:1 parity across both platforms, with `prompt-enhancer` kept Antigravity-only).
 
 ## Highlights (Latest Suite Cleanup & Upgrade)
 
@@ -21,11 +21,12 @@ All **26 Antigravity skills** + `GEMINI.md` and **25 Codex skills** + `AGENTS.md
   - `game-3d-modeling`: Colab A100 image/text-to-3D generation (`TRELLIS.2`, `Hunyuan3D-2.1`, `TripoSG`, `Hi3DGen`, `SPAR3D`, `CubePart`), headless Blender retopology/UV/PBR baking, and Roblox `MeshPart` caps.
   - `game-texture-flipbook`: Production 2D sprites, seamless PBR maps, procedural VFX masks, alpha matting, and `4x4`/`8x8` RGBA flipbooks via Colab A100 and local `NumPy`/`Pillow`/`pycairo`.
 
-## Included Skills (`26` Antigravity / `25` Codex)
+## Included Skills (`33` Antigravity / `32` Codex)
 
 | Category | Skills |
 | --- | --- |
-| **Colab & 3D / VFX / Textures** | `colab-gpu-art`, `game-3d-modeling`, `game-texture-flipbook`, `roblox-animation`, `roblox-vfx`, `roblox-vfx-headless` |
+| **Roblox Slap R15 Cutscene Suite** | `anime-ref-director`, `r15-lune-poser`, `roblox-slap-cutscene`, `roblox-slap-playtest`, `roblox-slap-sfx`, `roblox-slap-vfx` |
+| **Colab & 3D / VFX / Textures** | `colab-gpu-art`, `game-3d-modeling`, `game-texture-flipbook`, `roblox-animation`, `roblox-sharp-vfx`, `roblox-vfx`, `roblox-vfx-headless` |
 | **Roblox Engineering & Audio** | `roblox-animation-audio-feedback`, `roblox-architecture`, `roblox-audio`, `roblox-characters-animation`, `roblox-code-review`, `roblox-combat-systems`, `roblox-cutscene`, `roblox-data-stores`, `roblox-luau`, `roblox-networking`, `roblox-performance`, `roblox-security`, `roblox-sfx`, `roblox-testing`, `roblox-tooling` |
 | **Workflow & Engineering Hygiene** | `requesting-code-review`, `systematic-debugging`, `verification-before-completion`, `writing-plans` |
 | **Antigravity-Only** | `prompt-enhancer` (paired with `GEMINI.md` Neon Prompt Enhancer rule) |
@@ -44,5 +45,3 @@ To update later:
 ```bash
 cd skills && git pull && bash install.sh
 ```
-
-- **`roblox-sharp-vfx`** (Antigravity + Codex): Slick & razor-sharp Battlegrounds/anime VFX craft.
